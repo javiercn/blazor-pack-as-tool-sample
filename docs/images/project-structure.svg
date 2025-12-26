@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+  <defs>
+    <style>
+      .folder { fill: #fff3cd; stroke: #ffc107; stroke-width: 2; }
+      .file { fill: #f8f9fa; stroke: #dee2e6; stroke-width: 1.5; }
+      .file-primary { fill: #cfe2ff; stroke: #0d6efd; stroke-width: 1.5; }
+      .file-success { fill: #d1e7dd; stroke: #198754; stroke-width: 1.5; }
+      .text { font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; fill: #212529; }
+      .text-muted { font-family: system-ui, sans-serif; font-size: 10px; fill: #6c757d; }
+      .connector { stroke: #adb5bd; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  
+  <!-- Title -->
+  <text x="300" y="25" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="bold" fill="#212529">Project Structure</text>
+  
+  <!-- Root folder -->
+  <rect x="30" y="50" width="180" height="28" class="folder" rx="4"/>
+  <text x="45" y="69" class="text">📁 BlazorWebAppAsTool/</text>
+  
+  <!-- Connectors from root -->
+  <path d="M 45 78 L 45 95 L 60 95" class="connector"/>
+  <path d="M 45 78 L 45 135 L 60 135" class="connector"/>
+  <path d="M 45 78 L 45 380 L 60 380" class="connector"/>
+  
+  <!-- src folder -->
+  <rect x="60" y="82" width="100" height="26" class="folder" rx="4"/>
+  <text x="75" y="100" class="text">📁 src/</text>
+  
+  <!-- Connectors from src -->
+  <path d="M 90 108 L 90 145 L 105 145" class="connector"/>
+  <path d="M 90 108 L 90 275 L 105 275" class="connector"/>
+  
+  <!-- MyTool folder -->
+  <rect x="105" y="132" width="120" height="26" class="folder" rx="4"/>
+  <text x="120" y="150" class="text">📁 MyTool/</text>
+  
+  <!-- MyTool files -->
+  <path d="M 135 158 L 135 180 L 150 180" class="connector"/>
+  <path d="M 135 158 L 135 210 L 150 210" class="connector"/>
+  <path d="M 135 158 L 135 240 L 150 240" class="connector"/>
+  
+  <rect x="150" y="168" width="150" height="24" class="file-primary" rx="3"/>
+  <text x="165" y="185" class="text">📄 MyTool.csproj</text>
+  
+  <rect x="150" y="198" width="150" height="24" class="file-primary" rx="3"/>
+  <text x="165" y="215" class="text">📄 Program.cs</text>
+  
+  <rect x="150" y="228" width="150" height="24" class="folder" rx="3" stroke-dasharray="4,2"/>
+  <text x="165" y="245" class="text">📁 bin/.../site/</text>
+  <text x="310" y="245" class="text-muted">(generated)</text>
+  
+  <!-- MyTool.Web folder -->
+  <rect x="105" y="262" width="140" height="26" class="folder" rx="4"/>
+  <text x="120" y="280" class="text">📁 MyTool.Web/</text>
+  
+  <!-- MyTool.Web files -->
+  <path d="M 135 288 L 135 310 L 150 310" class="connector"/>
+  <path d="M 135 288 L 135 340 L 150 340" class="connector"/>
+  
+  <rect x="150" y="298" width="170" height="24" class="file-success" rx="3"/>
+  <text x="165" y="315" class="text">📄 MyTool.Web.csproj</text>
+  
+  <rect x="150" y="328" width="150" height="24" class="file-success" rx="3"/>
+  <text x="165" y="345" class="text">📄 Program.cs</text>
+  
+  <!-- Solution file -->
+  <rect x="60" y="368" width="220" height="24" class="file" rx="3"/>
+  <text x="75" y="385" class="text">📄 BlazorWebAppAsTool.sln</text>
+  
+  <!-- Annotations -->
+  <rect x="380" y="130" width="190" height="90" fill="#e7f1ff" stroke="#0d6efd" stroke-width="1" rx="6"/>
+  <text x="395" y="150" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0d6efd">MyTool (Tool Host)</text>
+  <text x="395" y="168" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Console application</text>
+  <text x="395" y="183" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• PackAsTool=true</text>
+  <text x="395" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Launches web process</text>
+  <text x="395" y="213" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• CLI argument parsing</text>
+  
+  <rect x="380" y="260" width="190" height="90" fill="#d1e7dd" stroke="#198754" stroke-width="1" rx="6"/>
+  <text x="395" y="280" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#198754">MyTool.Web (Blazor App)</text>
+  <text x="395" y="298" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Blazor Web App</text>
+  <text x="395" y="313" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Server interactivity</text>
+  <text x="395" y="328" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Standard ASP.NET Core</text>
+  <text x="395" y="343" font-family="system-ui, sans-serif" font-size="10" fill="#495057">• Published to site/</text>
+  
+  <!-- Connection lines to annotations -->
+  <line x1="300" y1="180" x2="375" y2="175" stroke="#0d6efd" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="320" y1="320" x2="375" y2="305" stroke="#198754" stroke-width="1" stroke-dasharray="4,2"/>
+</svg>

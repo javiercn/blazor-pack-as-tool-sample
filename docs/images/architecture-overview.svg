@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+    <style>
+      .box { fill: #f8f9fa; stroke: #dee2e6; stroke-width: 2; rx: 8; }
+      .box-primary { fill: #e7f1ff; stroke: #0d6efd; stroke-width: 2; rx: 8; }
+      .box-success { fill: #d1e7dd; stroke: #198754; stroke-width: 2; rx: 8; }
+      .title { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; fill: #212529; }
+      .subtitle { font-family: system-ui, sans-serif; font-size: 11px; fill: #6c757d; }
+      .label { font-family: system-ui, sans-serif; font-size: 10px; fill: #495057; }
+      .arrow-label { font-family: system-ui, sans-serif; font-size: 10px; fill: #666; font-style: italic; }
+    </style>
+  </defs>
+  
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="bold" fill="#212529">Architecture Overview</text>
+  
+  <!-- User/Terminal -->
+  <rect x="50" y="80" width="140" height="80" class="box"/>
+  <text x="120" y="115" text-anchor="middle" class="title">Terminal</text>
+  <text x="120" y="135" text-anchor="middle" class="subtitle">dotnet tool run mytool</text>
+  <text x="120" y="150" text-anchor="middle" class="subtitle">--port 5000</text>
+  
+  <!-- MyTool (Console App) -->
+  <rect x="280" y="80" width="180" height="80" class="box-primary"/>
+  <text x="370" y="110" text-anchor="middle" class="title">MyTool</text>
+  <text x="370" y="128" text-anchor="middle" class="subtitle">Console Application</text>
+  <text x="370" y="146" text-anchor="middle" class="subtitle">(.NET Tool Host)</text>
+  
+  <!-- MyTool.Web (Blazor App) -->
+  <rect x="550" y="80" width="180" height="80" class="box-success"/>
+  <text x="640" y="110" text-anchor="middle" class="title">MyTool.Web</text>
+  <text x="640" y="128" text-anchor="middle" class="subtitle">Blazor Web App</text>
+  <text x="640" y="146" text-anchor="middle" class="subtitle">(Kestrel Server)</text>
+  
+  <!-- Arrows -->
+  <line x1="190" y1="120" x2="270" y2="120" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="460" y1="120" x2="540" y2="120" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- Arrow labels -->
+  <text x="230" y="110" text-anchor="middle" class="arrow-label">invokes</text>
+  <text x="500" y="110" text-anchor="middle" class="arrow-label">launches</text>
+  
+  <!-- Environment Variables Box -->
+  <rect x="420" y="180" width="200" height="70" class="box" stroke-dasharray="5,5"/>
+  <text x="520" y="205" text-anchor="middle" class="label">Environment Variables:</text>
+  <text x="520" y="222" text-anchor="middle" class="label">ASPNETCORE_URLS</text>
+  <text x="520" y="239" text-anchor="middle" class="label">ASPNETCORE_CONTENTROOT</text>
+  
+  <!-- Arrow from MyTool to env vars -->
+  <line x1="370" y1="160" x2="420" y2="200" stroke="#666" stroke-width="1" stroke-dasharray="4,4"/>
+  
+  <!-- Browser -->
+  <rect x="550" y="280" width="180" height="80" class="box"/>
+  <text x="640" y="315" text-anchor="middle" class="title">Browser</text>
+  <text x="640" y="335" text-anchor="middle" class="subtitle">http://localhost:5000</text>
+  
+  <!-- Arrow from Blazor to Browser -->
+  <line x1="640" y1="160" x2="640" y2="270" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="660" y="220" class="arrow-label">HTTP</text>
+  
+  <!-- Process boundary -->
+  <rect x="540" y="65" width="200" height="210" fill="none" stroke="#198754" stroke-width="1" stroke-dasharray="8,4" rx="12"/>
+  <text x="640" y="58" text-anchor="middle" class="label" fill="#198754">Child Process</text>
+</svg>

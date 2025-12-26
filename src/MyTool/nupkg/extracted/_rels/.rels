@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Type="http://schemas.microsoft.com/packaging/2010/07/manifest" Target="/MyTool.nuspec" Id="R93A24AB8F454E3AD" />
+  <Relationship Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="/package/services/metadata/core-properties/3baee0cc0baf4375949f96da6aa36531.psmdcp" Id="R15AD9D55CE1A1E7C" />
+</Relationships>
