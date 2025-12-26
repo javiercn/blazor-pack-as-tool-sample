@@ -6,9 +6,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     
+    <!-- .NET Tool Configuration -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>mytool</ToolCommandName>
+    <PackageOutputPath>./nupkg</PackageOutputPath>
+    
+    <!-- Package Metadata -->
+    <PackageId>MyTool</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Sample</Authors>
+    <Description>A sample .NET tool that hosts a Blazor Web App with server interactivity</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    
     <!-- Path to the web project -->
     <WebProjectPath>$(MSBuildThisFileDirectory)..\MyTool.Web\MyTool.Web.csproj</WebProjectPath>
   </PropertyGroup>
+
+  <!-- Include README in the package -->
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <!-- Publish MyTool.Web to site subfolder during build -->
   <Target Name="PublishWebSite" AfterTargets="Build">
@@ -26,6 +43,14 @@
     </PropertyGroup>
     <Message Importance="High" Text="Publishing MyTool.Web to $(SitePublishOutputPath)..." />
     <Exec Command="dotnet publish &quot;$(WebProjectPath)&quot; -c $(Configuration) -o &quot;$(SitePublishOutputPath)&quot;" />
+  </Target>
+
+  <!-- Include the site folder in the package (during pack) -->
+  <Target Name="IncludeSiteInPackage" BeforeTargets="GenerateNuspec" DependsOnTargets="PublishWebSite">
+    <ItemGroup>
+      <_SiteFiles Include="$(MSBuildThisFileDirectory)$(OutputPath)site\**\*" />
+      <Content Include="@(_SiteFiles)" Pack="true" PackagePath="tools\$(TargetFramework)\any\site\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
   </Target>
 
 </Project>
