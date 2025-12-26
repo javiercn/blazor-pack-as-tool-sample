@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.CommandLine;
+using System.Diagnostics;
 
 namespace MyTool;
 
@@ -6,14 +7,42 @@ public class Program
 {
     public static int Main(string[] args)
     {
-        var options = ParseArguments(args);
-        
-        if (options.ShowHelp)
+        var portOption = new Option<int>("--port", "-p")
         {
-            PrintHelp();
-            return 0;
-        }
+            Description = "Port to listen on",
+            DefaultValueFactory = _ => 6200
+        };
 
+        var launchBrowserOption = new Option<bool>("--launch-browser", "-l")
+        {
+            Description = "Launch the default browser"
+        };
+
+        var verboseOption = new Option<bool>("--verbose", "-v")
+        {
+            Description = "Show verbose output from the web server"
+        };
+
+        var rootCommand = new RootCommand("MyTool - Blazor Web App as a .NET Tool")
+        {
+            portOption,
+            launchBrowserOption,
+            verboseOption
+        };
+
+        rootCommand.SetAction(parseResult =>
+        {
+            var port = parseResult.GetValue(portOption);
+            var launchBrowser = parseResult.GetValue(launchBrowserOption);
+            var verbose = parseResult.GetValue(verboseOption);
+            return RunServer(port, launchBrowser, verbose);
+        });
+
+        return rootCommand.Parse(args).Invoke();
+    }
+
+    private static int RunServer(int port, bool launchBrowser, bool verbose)
+    {
         // Set content root relative to where the tool is running from
         var baseDirectory = AppContext.BaseDirectory;
         var siteDirectory = Path.Combine(baseDirectory, "site");
@@ -32,8 +61,9 @@ public class Program
             return 1;
         }
 
-        var url = $"http://localhost:{options.Port}";
-        
+        var url = $"http://localhost:{port}";
+        var parentPid = Environment.ProcessId;
+
         Console.WriteLine($"Starting MyTool web server...");
         Console.WriteLine($"Site directory: {siteDirectory}");
         Console.WriteLine($"URL: {url}");
@@ -54,18 +84,28 @@ public class Program
         processStartInfo.Environment["ASPNETCORE_URLS"] = url;
         processStartInfo.Environment["ASPNETCORE_CONTENTROOT"] = siteDirectory;
         processStartInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
+        processStartInfo.Environment["PARENT_PID"] = parentPid.ToString();
 
         using var process = new Process { StartInfo = processStartInfo };
-        
-        // Forward output to console
-        process.OutputDataReceived += (sender, e) =>
+
+        // Forward output to console only if verbose mode is enabled
+        if (verbose)
         {
-            if (e.Data != null) Console.WriteLine(e.Data);
-        };
-        process.ErrorDataReceived += (sender, e) =>
+            process.OutputDataReceived += (sender, e) =>
+            {
+                if (e.Data != null) Console.WriteLine(e.Data);
+            };
+            process.ErrorDataReceived += (sender, e) =>
+            {
+                if (e.Data != null) Console.Error.WriteLine(e.Data);
+            };
+        }
+        else
         {
-            if (e.Data != null) Console.Error.WriteLine(e.Data);
-        };
+            // Discard output but still read to prevent buffer blocking
+            process.OutputDataReceived += (sender, e) => { };
+            process.ErrorDataReceived += (sender, e) => { };
+        }
 
         // Handle Ctrl+C to gracefully stop the site process
         Console.CancelKeyPress += (sender, e) =>
@@ -82,7 +122,7 @@ public class Program
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
 
-        if (options.LaunchBrowser)
+        if (launchBrowser)
         {
             // Launch browser after a short delay to ensure server is ready
             Task.Run(async () =>
@@ -93,51 +133,8 @@ public class Program
         }
 
         process.WaitForExit();
-        
+
         return process.ExitCode;
-    }
-
-    private static ToolOptions ParseArguments(string[] args)
-    {
-        var options = new ToolOptions();
-
-        for (int i = 0; i < args.Length; i++)
-        {
-            switch (args[i].ToLowerInvariant())
-            {
-                case "--port":
-                case "-p":
-                    if (i + 1 < args.Length && int.TryParse(args[i + 1], out int port))
-                    {
-                        options.Port = port;
-                        i++;
-                    }
-                    break;
-                case "--launch-browser":
-                case "-l":
-                    options.LaunchBrowser = true;
-                    break;
-                case "--help":
-                case "-h":
-                case "-?":
-                    options.ShowHelp = true;
-                    break;
-            }
-        }
-
-        return options;
-    }
-
-    private static void PrintHelp()
-    {
-        Console.WriteLine("MyTool - Blazor Web App as a .NET Tool");
-        Console.WriteLine();
-        Console.WriteLine("Usage: mytool [options]");
-        Console.WriteLine();
-        Console.WriteLine("Options:");
-        Console.WriteLine("  --port, -p <port>     Port to listen on (default: 5000)");
-        Console.WriteLine("  --launch-browser, -l  Launch the default browser");
-        Console.WriteLine("  --help, -h, -?        Show this help message");
     }
 
     private static void LaunchBrowser(string url)
@@ -155,11 +152,4 @@ public class Program
             Console.WriteLine($"Failed to launch browser: {ex.Message}");
         }
     }
-}
-
-public class ToolOptions
-{
-    public int Port { get; set; } = 5000;
-    public bool LaunchBrowser { get; set; } = false;
-    public bool ShowHelp { get; set; } = false;
 }

@@ -27,6 +27,10 @@
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0" />
+  </ItemGroup>
+
   <!-- Publish MyTool.Web to site subfolder during build -->
   <Target Name="PublishWebSite" AfterTargets="Build">
     <PropertyGroup>

@@ -1,3 +1,4 @@
+using MyTool.Web;
 using MyTool.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Add parent process monitoring to shutdown when the tool host exits
+builder.Services.AddHostedService<ParentProcessMonitor>();
 
 var app = builder.Build();
 
