@@ -14,16 +14,28 @@ public class Program
             return 0;
         }
 
-        Console.WriteLine($"Starting MyTool web server on port {options.Port}...");
+        // Set content root to the directory where the tool is running from
+        var contentRoot = AppContext.BaseDirectory;
+        
+        Console.WriteLine($"Starting MyTool web server...");
+        Console.WriteLine($"Content root: {contentRoot}");
         Console.WriteLine($"URL: http://localhost:{options.Port}");
+        Console.WriteLine();
+        Console.WriteLine("Press Ctrl+C to stop the server.");
 
         if (options.LaunchBrowser)
         {
-            LaunchBrowser($"http://localhost:{options.Port}");
+            // Launch browser after a short delay to ensure server is ready
+            Task.Run(async () =>
+            {
+                await Task.Delay(1000);
+                LaunchBrowser($"http://localhost:{options.Port}");
+            });
         }
 
-        // TODO: Start web host (next step)
-        Console.WriteLine("Press Ctrl+C to stop the server.");
+        // Start the web host
+        var app = MyTool.Web.Program.CreateWebApplication(args, options.Port, contentRoot);
+        app.Run();
         
         return 0;
     }
