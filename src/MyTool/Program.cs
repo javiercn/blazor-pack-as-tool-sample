@@ -14,30 +14,87 @@ public class Program
             return 0;
         }
 
-        // Set content root to the directory where the tool is running from
-        var contentRoot = AppContext.BaseDirectory;
+        // Set content root relative to where the tool is running from
+        var baseDirectory = AppContext.BaseDirectory;
+        var siteDirectory = Path.Combine(baseDirectory, "site");
+        var siteExePath = Path.Combine(siteDirectory, "MyTool.Web.exe");
+
+        // On non-Windows, the executable doesn't have .exe extension
+        if (!OperatingSystem.IsWindows())
+        {
+            siteExePath = Path.Combine(siteDirectory, "MyTool.Web");
+        }
+
+        if (!File.Exists(siteExePath))
+        {
+            Console.Error.WriteLine($"Error: Site executable not found at: {siteExePath}");
+            Console.Error.WriteLine("Make sure the tool was built/published correctly.");
+            return 1;
+        }
+
+        var url = $"http://localhost:{options.Port}";
         
         Console.WriteLine($"Starting MyTool web server...");
-        Console.WriteLine($"Content root: {contentRoot}");
-        Console.WriteLine($"URL: http://localhost:{options.Port}");
+        Console.WriteLine($"Site directory: {siteDirectory}");
+        Console.WriteLine($"URL: {url}");
         Console.WriteLine();
         Console.WriteLine("Press Ctrl+C to stop the server.");
+
+        // Set up the process to run the site
+        var processStartInfo = new ProcessStartInfo
+        {
+            FileName = siteExePath,
+            WorkingDirectory = siteDirectory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+
+        // Configure via environment variables
+        processStartInfo.Environment["ASPNETCORE_URLS"] = url;
+        processStartInfo.Environment["ASPNETCORE_CONTENTROOT"] = siteDirectory;
+        processStartInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
+
+        using var process = new Process { StartInfo = processStartInfo };
+        
+        // Forward output to console
+        process.OutputDataReceived += (sender, e) =>
+        {
+            if (e.Data != null) Console.WriteLine(e.Data);
+        };
+        process.ErrorDataReceived += (sender, e) =>
+        {
+            if (e.Data != null) Console.Error.WriteLine(e.Data);
+        };
+
+        // Handle Ctrl+C to gracefully stop the site process
+        Console.CancelKeyPress += (sender, e) =>
+        {
+            e.Cancel = true;
+            Console.WriteLine("\nStopping server...");
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        };
+
+        process.Start();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
 
         if (options.LaunchBrowser)
         {
             // Launch browser after a short delay to ensure server is ready
             Task.Run(async () =>
             {
-                await Task.Delay(1000);
-                LaunchBrowser($"http://localhost:{options.Port}");
+                await Task.Delay(2000);
+                LaunchBrowser(url);
             });
         }
 
-        // Start the web host
-        var app = MyTool.Web.Program.CreateWebApplication(args, options.Port, contentRoot);
-        app.Run();
+        process.WaitForExit();
         
-        return 0;
+        return process.ExitCode;
     }
 
     private static ToolOptions ParseArguments(string[] args)

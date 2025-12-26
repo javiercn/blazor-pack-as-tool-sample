@@ -1,14 +1,31 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\MyTool.Web\MyTool.Web.csproj" />
-  </ItemGroup>
-
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    
+    <!-- Path to the web project -->
+    <WebProjectPath>$(MSBuildThisFileDirectory)..\MyTool.Web\MyTool.Web.csproj</WebProjectPath>
   </PropertyGroup>
+
+  <!-- Publish MyTool.Web to site subfolder during build -->
+  <Target Name="PublishWebSite" AfterTargets="Build">
+    <PropertyGroup>
+      <SiteOutputPath>$(MSBuildThisFileDirectory)$(OutputPath)site\</SiteOutputPath>
+    </PropertyGroup>
+    <Message Importance="High" Text="Publishing MyTool.Web to $(SiteOutputPath)..." />
+    <Exec Command="dotnet publish &quot;$(WebProjectPath)&quot; -c $(Configuration) -o &quot;$(SiteOutputPath)&quot;" />
+  </Target>
+
+  <!-- Also publish during Publish target -->
+  <Target Name="PublishWebSiteOnPublish" AfterTargets="Publish">
+    <PropertyGroup>
+      <SitePublishOutputPath>$(PublishDir)site\</SitePublishOutputPath>
+    </PropertyGroup>
+    <Message Importance="High" Text="Publishing MyTool.Web to $(SitePublishOutputPath)..." />
+    <Exec Command="dotnet publish &quot;$(WebProjectPath)&quot; -c $(Configuration) -o &quot;$(SitePublishOutputPath)&quot;" />
+  </Target>
 
 </Project>
